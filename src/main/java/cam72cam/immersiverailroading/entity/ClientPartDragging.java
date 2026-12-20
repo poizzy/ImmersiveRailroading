@@ -205,23 +205,27 @@ public class ClientPartDragging {
                 }
 
                 double padding = 0.05 * stock.gauge.scale();
+                Vec3d bound = new Vec3d(padding, padding, padding);
                 for (Interactable<?> interactable : stock.getDefinition().getModel().getInteractable()) {
                     if (interactable.disabled()) {
                         continue;
                     }
-                    IBoundingBox bb = interactable.getBoundingBox(stock).grow(new Vec3d(padding, padding, padding));
+                    IBoundingBox bb = interactable.getBoundingBox(stock).grow(bound);
 
                     Optional<Vec3d> hit = bb.intersectsSegment(start, ray);
                     if (hit.isPresent()) {
                         double distance = start.distanceToSquared(hit.get());
                         if (distance < minDistance) {
-                            interactable.lookedAt = MinecraftClient.getPlayer().getWorld().getTicks();
                             minDistance = distance;
                             targetStock = stock;
                             targetInteractable = interactable;
                         }
                     }
                 }
+            }
+            //Update after fully queried
+            if (targetInteractable != null) {
+                targetInteractable.lookedAt = world.getTicks();
             }
         }
     }
