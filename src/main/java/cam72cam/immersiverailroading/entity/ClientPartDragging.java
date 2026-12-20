@@ -17,6 +17,7 @@ import cam72cam.mod.net.Packet;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.world.World;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class ClientPartDragging {
@@ -210,14 +211,15 @@ public class ClientPartDragging {
                     }
                     IBoundingBox bb = interactable.getBoundingBox(stock).grow(new Vec3d(padding, padding, padding));
 
-                    // TODO change UMC so that hit pos can be used
-                    double distance = start.distanceToSquared(interactable.center(stock));
-
-                    if (bb.intersectsSegment(start, ray) && distance < minDistance) {
-                        interactable.lookedAt = MinecraftClient.getPlayer().getWorld().getTicks();
-                        minDistance = distance;
-                        targetStock = stock;
-                        targetInteractable = interactable;
+                    Optional<Vec3d> hit = bb.intersectsSegment(start, ray);
+                    if (hit.isPresent()) {
+                        double distance = start.distanceToSquared(hit.get());
+                        if (distance < minDistance) {
+                            interactable.lookedAt = MinecraftClient.getPlayer().getWorld().getTicks();
+                            minDistance = distance;
+                            targetStock = stock;
+                            targetInteractable = interactable;
+                        }
                     }
                 }
             }
